@@ -2,9 +2,9 @@
 # Run one check from tests.tsv:  check.sh NAME TESTS.TSV BUILD_DIR
 #
 # tests.tsv columns (tab-separated): name, a, b, exit code, then any number
-# of fixed strings that pdfdiff's output must contain. A string starting
+# of fixed strings that lynkeus's output must contain. A string starting
 # with "!" must NOT appear. a and b are relative to BUILD_DIR.
-# pdfdiff's output goes to BUILD_DIR/tests/NAME.out, its HTML report to
+# lynkeus's output goes to BUILD_DIR/tests/NAME.out, its HTML report to
 # BUILD_DIR/reports/NAME/.
 set -uo pipefail
 
@@ -20,7 +20,7 @@ a=$build/${f[1]} b=$build/${f[2]} want_exit=${f[3]}
 out=$build/tests/$name.out
 
 rm -rf -- "${build:?}/reports/${name:?}"
-"$here/pdfdiff.py" "$a" "$b" -o "$build/reports/$name" > "$out" 2>&1
+"$here/lynkeus.py" "$a" "$b" -o "$build/reports/$name" > "$out" 2>&1
 got_exit=$?
 
 fail=()

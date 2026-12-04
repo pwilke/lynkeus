@@ -22,7 +22,7 @@
 #heading(numbering: none, level: 1)[Introduction]
 
 This tutorial uses measurements from a field study on three campus buildings.
-It is a test document for `pdfdiff`: every variant changes exactly one thing.
+It is a test document for `lynkeus`: every variant changes exactly one thing.
 
 #definitionbox(title: "Gap")[The difference between the expected consumption,
   computed from occupancy, and the measured consumption.]

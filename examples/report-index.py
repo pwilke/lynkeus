@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Write BUILD/reports/index.html: one row per check of tests.tsv with its
-status, the pdfdiff verdict, and a link to its report.
+status, the lynkeus verdict, and a link to its report.
 
 usage: report-index.py TESTS.TSV BUILD_DIR
 Reads BUILD/tests/NAME.status (pass/fail), NAME.log (check.sh's message) and
-NAME.out (pdfdiff's output), all written by `make test`.
+NAME.out (lynkeus's output), all written by `make test`.
 """
 
 import html
@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def verdict(out: Path) -> str:
-    """The summary line of a pdfdiff run, or its stage-1 verdict."""
+    """The summary line of a lynkeus run, or its stage-1 verdict."""
     if not out.exists():
         return ""
     lines = [l for l in out.read_text(errors="replace").splitlines() if l.strip()]
@@ -88,7 +88,7 @@ def main(tsv: str, build: str) -> None:
     total = n_pass + n_fail
     head = (f"{n_pass} / {total} checks passed" if total else "no checks run")
     doc = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>pdfdiff examples: {head}</title>
+<html><head><meta charset="utf-8"><title>lynkeus examples: {head}</title>
 <style>
 body{{font:14px/1.45 system-ui,sans-serif;max-width:1200px;margin:2em auto;padding:0 1em;color:#222}}
 h1{{font-size:20px}} .head{{font-size:16px;font-weight:600}}
@@ -103,11 +103,11 @@ td.files{{font-family:ui-monospace,monospace;font-size:12px;color:#555;white-spa
 tr.sep td{{border:0;height:10px}}
 pre.log{{background:#fff;border:1px solid #f0c8c4;padding:6px;font-size:12px;white-space:pre-wrap}}
 </style></head><body>
-<h1>pdfdiff example checks</h1>
+<h1>lynkeus example checks</h1>
 <p class="head {'bad' if n_fail else 'good'}">{head}{f', {n_fail} failed' if n_fail else ''}</p>
-<p>Each row compares two example PDFs; the verdict is pdfdiff's summary.
+<p>Each row compares two example PDFs; the verdict is lynkeus's summary.
 Expected results are in <code>examples/tests.tsv</code>.</p>
-<table><tr><th>status</th><th>check</th><th>files (in build/)</th><th>pdfdiff verdict</th><th></th></tr>
+<table><tr><th>status</th><th>check</th><th>files (in build/)</th><th>lynkeus verdict</th><th></th></tr>
 {body}</table>
 </body></html>"""
     for i, (name, status) in enumerate(reports):

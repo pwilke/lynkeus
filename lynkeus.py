@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""pdfdiff: summarize the differences between two PDF files.
+"""lynkeus: summarize the differences between two PDF files.
+
+Named after Lynkeus, the Argonaut whose sight was so sharp that he could
+see through walls and under the earth.
 
 Stages, from cheapest to most expensive:
   1. hashes   - raw sha1 and sha256, then a normalized hash that ignores metadata,
@@ -46,7 +49,7 @@ def run(cmd: list[str], ok=(0,)) -> subprocess.CompletedProcess:
 def need(*tools: str) -> None:
     missing = [t for t in tools if shutil.which(t) is None]
     if missing:
-        sys.exit(f"pdfdiff: missing required tools: {', '.join(missing)}")
+        sys.exit(f"lynkeus: missing required tools: {', '.join(missing)}")
 
 
 def sha256(data: bytes) -> str:
@@ -334,14 +337,14 @@ def main(argv=None) -> int:
          *(() if args.no_visual else ("magick",)))
     for p in (args.a, args.b):
         if not p.is_file():
-            print(f"pdfdiff: {p}: no such file", file=sys.stderr)
+            print(f"lynkeus: {p}: no such file", file=sys.stderr)
             return 2
 
-    tmp = Path(tempfile.mkdtemp(prefix="pdfdiff-"))
+    tmp = Path(tempfile.mkdtemp(prefix="lynkeus-"))
     try:
         return compare(args, tmp)
     except RuntimeError as e:
-        print(f"pdfdiff: {e}", file=sys.stderr)
+        print(f"lynkeus: {e}", file=sys.stderr)
         return 2
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -602,7 +605,7 @@ def write_html(args, sha1s, headline: str, summary: str, body: str,
               f"<span class=arrow>→</span>{file_id('B', args.b, sha1s[1])}</div>"
               f"{filters}</header>")
     doc = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>pdfdiff {html.escape(args.a.name)} vs {html.escape(args.b.name)}</title>
+<html><head><meta charset="utf-8"><title>lynkeus {html.escape(args.a.name)} vs {html.escape(args.b.name)}</title>
 <style>
 body{{font:14px/1.45 system-ui,sans-serif;max-width:1200px;margin:2em auto;padding:0 1em;color:#222}}
 .headline{{font-size:15px;font-weight:600}} details summary{{cursor:pointer;color:#555}}

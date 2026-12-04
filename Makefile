@@ -1,4 +1,4 @@
-# Build the example PDFs and check pdfdiff's verdict on each pair.
+# Build the example PDFs and check lynkeus's verdict on each pair.
 #
 #   make            build every example PDF
 #   make test       build, then run every check in examples/tests.tsv
@@ -129,7 +129,7 @@ test: $(STATUS)
 	fi; \
 	echo "all $(words $(TESTS)) checks passed"
 
-$(B)/tests/%.status: $(PDFS) pdfdiff.py $(EX)/tests.tsv $(EX)/check.sh
+$(B)/tests/%.status: $(PDFS) lynkeus.py $(EX)/tests.tsv $(EX)/check.sh
 	@mkdir -p $(@D)
 	@if $(EX)/check.sh $* $(EX)/tests.tsv $(B) > $(B)/tests/$*.log; \
 	then echo pass > $@; else echo fail > $@; fi; cat $(B)/tests/$*.log
