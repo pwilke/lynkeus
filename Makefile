@@ -7,8 +7,8 @@
 #   make clean      remove build/
 #
 # Requires uv, pdflatex (with beamer), typst, qpdf, ImageMagick, poppler-utils.
-# The Typst examples import @local/typst_toolkit (installed with utpm) and
-# need its fonts (IBM Plex) installed.
+# The Typst examples use the public @preview/polylux package (downloaded on
+# first use) and only Typst's built-in fonts.
 
 SHELL   := /bin/bash
 PYTHON  ?= python3
@@ -92,7 +92,7 @@ $(eval $(call latex_rule,beamer,slides.tex))
 define typst_rule
 $(B)/typst-$(1)/%.pdf: $(EX)/typst-$(1)/$(2) $(ASSETS)
 	@mkdir -p $$(@D)
-	$(TYPST) compile --root $(EX) --creation-timestamp $$(call epoch,$$*) \
+	$(TYPST) compile --root $(EX) --ignore-system-fonts --creation-timestamp $$(call epoch,$$*) \
 	  --input variant=$$(call src_variant,$$*) $$< $$@
 endef
 $(eval $(call typst_rule,document,document.typ))
@@ -106,7 +106,7 @@ STAMP_TARGET := $(B)/latex-article/base.pdf
 
 $(B)/stamp/%-overlay.pdf: $(EX)/stamp/%-overlay.typ $(EX)/stamp/common.typ $(ASSETS)
 	@mkdir -p $(@D)
-	$(TYPST) compile --root $(EX) --creation-timestamp $(EPOCH) $< $@
+	$(TYPST) compile --root $(EX) --ignore-system-fonts --creation-timestamp $(EPOCH) $< $@
 
 # signature on the last page
 $(B)/stamp/signed.pdf: $(STAMP_TARGET) $(B)/stamp/signature-overlay.pdf

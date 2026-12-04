@@ -5,29 +5,37 @@ the metadata change, which pages changed their text, and which changed only
 visually.
 
 ```console
-$ lynkeus old.pdf new.pdf -o report/
+$ lynkeus latex-article/base.pdf stamp/filled.pdf -o report/
 == 1. hashes
-  A: old.pdf
-     sha1   22f31160f2070219505dbad8b13fcf56046d4708
-     sha256 b78e50dfc0c1caea7c838c3af3b0d96ad5f6a3d3f959e226039f55846ef36d6a
-  B: new.pdf
-     ...
+  A: latex-article/base.pdf
+     sha1   3cbca933ea700e39010c46ee4fe065adf31e5e03
+     sha256 0c5a8905f55047648f10893beefc8ae05388a50f492307904db922f017141975
+  B: stamp/filled.pdf
+     sha1   0b7c83be87bd32ade4936c9820b1bd53e9d257bc
+     sha256 518e9db4ffba1acf97aaf9e02f97f4ed29c71184fea79d008090d66b9221cfd2
+raw hashes differ
+  file size: 116,618 → 125,415 bytes
 normalized hash differs: content changed
 
-== 2. text   (78 vs 78 pages)
-  page 17: +1/−2 words (1 change, similarity 99%)
-      For example : + [-DIGIT S-] {+DIGITS+} = [0 − 9]
-  ...
+== 2. text   (5 vs 5 pages)
+  page 1: +3/−0 words (2 changes, similarity 97%)
+      thing. Participant form Name: {+Jane Doe+} Date: □ I agree
+      Participant form Name: Date: {+04/12/2026+} □ I agree to
 
 == 3. visual (dpi 60, fuzz 10%, threshold 4 px)
-  visual-only changes (text identical): 2, 3, 13, 15, ...
-  text + visual changes: 7, 8, 9, ...
+  visual-only changes (text identical): 5
+      page 5: 0.08% of pixels
+  text + visual changes: 1
 
 == summary
-78 aligned pages, 9 unchanged, 10 text changes, 5 reordered text, 54 visual-only
+5 aligned pages, 3 unchanged, 1 text changes, 1 visual-only
 
 report: report/report.html
 ```
+
+Here a form was filled in on page 1 (a name and a date: text changes) and a
+signature image pasted on page 5 (no text: a visual-only change). Both PDFs
+come from the [examples](#examples-and-tests) (`make`, then look in `build/`).
 
 ## The name
 
@@ -114,16 +122,14 @@ ImageMagick isn't used at all.
 | `uv` | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | runs lynkeus from the checkout |
 | `pdflatex` with beamer | `texlive-latex-base`, `texlive-latex-recommended`, `cm-super` | LaTeX examples |
 | `typst` 0.13 or newer (tested with 0.15.1) | [typst.app](https://github.com/typst/typst) (e.g. `cargo install typst-cli`) | Typst examples and the stamp overlays |
-| typst_toolkit, with its IBM Plex fonts | see below | Typst examples |
 
 ```
 sudo apt install make texlive-latex-base texlive-latex-recommended cm-super
 ```
 
-The Typst examples import `@local/typst_toolkit:0.1.1`, which must be
-installed as a local Typst package (for example with `utpm prj link` in a
-checkout of the toolkit), and its fonts (IBM Plex Sans, Mono and Math,
-Lucide) must be installed. See the toolkit's README.
+The Typst slides use the public [polylux](https://typst.app/universe/package/polylux)
+package, which Typst downloads on the first build. The Typst examples use only
+Typst's built-in fonts, so they need no font installed.
 
 ## Usage
 
@@ -170,9 +176,8 @@ metadata-only changes, a table of the fields that differ.
 `examples/` contains test documents that each change one thing at a time:
 
 - `latex-article/`, `latex-beamer/`: LaTeX article and beamer slides
-- `typst-document/`, `typst-slides/`: Typst document and slides built with
-  [typst_toolkit](https://gitlab-research.centralesupelec.fr/thomas.rokicki/typst_toolkit)
-  (imported as `@local/typst_toolkit`)
+- `typst-document/`, `typst-slides/`: a plain Typst document, and slides made
+  with [polylux](https://typst.app/universe/package/polylux)
 - `stamp/`: a signature, and a filled-in form, pasted onto an existing PDF
   with a transparent Typst overlay and `qpdf --overlay`
 

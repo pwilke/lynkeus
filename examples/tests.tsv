@@ -27,11 +27,11 @@ typst-document-addimg	typst-document/base.pdf	typst-document/addimg.pdf	1	page 4
 typst-document-chgimg	typst-document/base.pdf	typst-document/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 2	4 aligned pages, 3 unchanged, 1 visual-only
 
 typst-slides-meta	typst-slides/base.pdf	typst-slides/meta.pdf	0	only metadata differs	!== 2. text
-typst-slides-text	typst-slides/base.pdf	typst-slides/text.pdf	1	page 3: +4/−2 words	7 aligned pages, 6 unchanged, 1 text changes
-typst-slides-addpage	typst-slides/base.pdf	typst-slides/addpage.pdf	1	page -→6: ADDED	8 aligned pages, 1 unchanged, 6 text changes, 1 added	page numbering shifts
-typst-slides-rmpage	typst-slides/base.pdf	typst-slides/rmpage.pdf	1	page 5→-: REMOVED	7 aligned pages, 1 unchanged, 5 text changes, 1 removed	page numbering shifts
-typst-slides-addimg	typst-slides/base.pdf	typst-slides/addimg.pdf	1	visual-only changes (text identical): 6	extracted text identical on every page	7 aligned pages, 6 unchanged, 1 visual-only
-typst-slides-chgimg	typst-slides/base.pdf	typst-slides/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 4	7 aligned pages, 6 unchanged, 1 visual-only
+typst-slides-text	typst-slides/base.pdf	typst-slides/text.pdf	1	page 2: +4/−2 words	6 aligned pages, 5 unchanged, 1 text changes
+typst-slides-addpage	typst-slides/base.pdf	typst-slides/addpage.pdf	1	page -→5: ADDED	7 aligned pages, 0 unchanged, 6 text changes, 1 added	page numbering shifts
+typst-slides-rmpage	typst-slides/base.pdf	typst-slides/rmpage.pdf	1	page 4→-: REMOVED	6 aligned pages, 0 unchanged, 5 text changes, 1 removed	page numbering shifts
+typst-slides-addimg	typst-slides/base.pdf	typst-slides/addimg.pdf	1	visual-only changes (text identical): 5	extracted text identical on every page	6 aligned pages, 5 unchanged, 1 visual-only
+typst-slides-chgimg	typst-slides/base.pdf	typst-slides/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 3	6 aligned pages, 5 unchanged, 1 visual-only
 
 # image pasted onto an existing PDF (stamp/): signature only, then form filled in + signature
 stamp-signed	latex-article/base.pdf	stamp/signed.pdf	1	extracted text identical on every page	visual-only changes (text identical): 5	5 aligned pages, 4 unchanged, 1 visual-only

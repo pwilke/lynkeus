@@ -1,31 +1,46 @@
 // One source, several variants. Build with
 //   typst compile --input variant=text document.typ
 // Variants: base, text, addpage, rmpage, addimg, chgimg
-#import "@local/typst_toolkit:0.1.1": cs-doc, question, correction, notebox, definitionbox
+// Plain Typst: no package, built-in fonts only.
 
 #let variant = sys.inputs.at("variant", default: "base")
+#let accent = rgb("#3b6fb6")
 
-#show: cs-doc.with(
-  module: "Energy and Buildings",
-  title: "Field Study on Campus Energy Use",
-  author: "Example Lab",
-  cursus: "2A",
-  doc-type: "TD",
-  date: "January 2026",
-  version: 1,
-  bananote: false,
-  print: false,
-  show-correction: true,
+#set document(title: "Field Study on Campus Energy Use", author: "Example Lab")
+#set page(
+  paper: "a4",
+  margin: 2.5cm,
+  header: context if here().page() > 1 [
+    #set text(size: 9pt, fill: gray)
+    Field Study on Campus Energy Use #h(1fr) Example Lab
+  ],
+  footer: context [
+    #set text(size: 9pt, fill: gray)
+    #h(1fr) #counter(page).display() / #counter(page).final().first() #h(1fr)
+  ],
 )
+#set text(size: 11pt)
+#set heading(numbering: "1.")
+#show heading: set text(fill: accent)
+
+// a highlighted box, for questions and notes
+#let note(title, body) = block(width: 100%, inset: 10pt, radius: 3pt,
+  stroke: (left: 3pt + accent), fill: accent.lighten(90%))[*#title.* #body]
 
 // ---- page 1
-#heading(numbering: none, level: 1)[Introduction]
+#align(center)[
+  #text(size: 20pt, weight: "bold")[Field Study on Campus Energy Use]
+
+  Example Lab · January 2026
+]
+
+#heading(numbering: none)[Introduction]
 
 This tutorial uses measurements from a field study on three campus buildings.
 It is a test document for `lynkeus`: every variant changes exactly one thing.
 
-#definitionbox(title: "Gap")[The difference between the expected consumption,
-  computed from occupancy, and the measured consumption.]
+#note("Gap")[The difference between the expected consumption, computed from
+  occupancy, and the measured consumption.]
 
 #pagebreak()
 
@@ -46,8 +61,7 @@ It is a test document for `lynkeus`: every variant changes exactly one thing.
   caption: [Daily consumption per building.],
 )
 
-#question[Which building consumes the most per square metre?]
-#correction[The sports centre.]
+#note("Question")[Which building consumes the most per square metre?]
 
 #pagebreak()
 
@@ -59,8 +73,7 @@ It is a test document for `lynkeus`: every variant changes exactly one thing.
   + Align the readings with the booking calendar.
   + Compute the gap between expected and measured use per hour.
 
-  #question[Why align the readings with the booking calendar?]
-  #correction[To compute the expected consumption from occupancy.]
+  #note("Question")[Why align the readings with the booking calendar?]
 
   #pagebreak()
 ]
@@ -86,5 +99,5 @@ full speed outside opening hours.
     caption: [Share of consumption outside opening hours.])
 }
 
-#notebox[Scheduling the ventilation on the booking calendar would save about
-  twelve percent of the yearly consumption.]
+#note("Conclusion")[Scheduling the ventilation on the booking calendar would
+  save about twelve percent of the yearly consumption.]

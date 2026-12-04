@@ -1,21 +1,31 @@
 // One source, several variants. Build with
 //   typst compile --input variant=text slides.typ
 // Variants: base, text, addpage, rmpage, addimg, chgimg
-#import "@local/typst_toolkit:0.1.1": cs-slide
-#import cs-slide: *
+// Uses only the public polylux package and Typst's built-in fonts.
+#import "@preview/polylux:0.4.0": *
 
 #let variant = sys.inputs.at("variant", default: "base")
+#let accent = rgb("#3b6fb6")
 
-#show: setup
-
-#title-slide(
-  title: [Campus Energy Study],
-  subtitle: [Preliminary results],
-  author: [Example Lab],
-  date: [January 2026],
+#set page(
+  paper: "presentation-16-9",
+  margin: (x: 2cm, top: 1.6cm, bottom: 1.4cm),
+  footer: context [
+    #set text(size: 11pt, fill: gray)
+    Campus Energy Study #h(1fr) #toolbox.slide-number / #toolbox.last-slide-number
+  ],
 )
+#set text(size: 22pt)
+#show heading: set text(fill: accent)
 
-#make-section("Study")
+#slide[
+  #set align(center + horizon)
+  #text(size: 40pt, weight: "bold", fill: accent)[Campus Energy Study]
+
+  Preliminary results
+
+  #text(size: 18pt)[Example Lab · January 2026]
+]
 
 #slide[
   = Context
@@ -34,7 +44,7 @@
 
   #align(center, image(
     if variant == "chgimg" { "../assets/figure-b.png" } else { "../assets/figure-a.png" },
-    height: 75%))
+    height: 70%))
 ]
 
 #if variant != "rmpage" {
@@ -51,26 +61,27 @@
   slide[
     = Additional measurements
 
-    #notebox[Second campaign during the exam period: night-time consumption
-      up by a third.]
+    - Second campaign during the exam period
+    - Night-time consumption up by a third
   ]
 }
 
 #slide[
   = Results
 
-  #grid(columns: (1fr, 1fr), gutter: 1em,
-    [
-      - Sports centre: largest gap
-      - Ventilation runs outside opening hours
-    ],
-    if variant == "addimg" { image("../assets/figure-c.png", width: 90%) },
-  )
+  #toolbox.side-by-side[
+    - Sports centre: largest gap
+    - Ventilation runs outside opening hours
+  ][
+    #if variant == "addimg" { image("../assets/figure-c.png", width: 90%) }
+  ]
 ]
 
 #slide[
   = Conclusion
 
-  #importantbox[Scheduling ventilation on the booking calendar would save
-    about twelve percent of the yearly consumption.]
+  #block(fill: accent.lighten(85%), inset: 12pt, radius: 4pt)[
+    Scheduling ventilation on the booking calendar would save about twelve
+    percent of the yearly consumption.
+  ]
 ]
