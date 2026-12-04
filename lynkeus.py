@@ -49,7 +49,8 @@ def run(cmd: list[str], ok=(0,)) -> subprocess.CompletedProcess:
 def need(*tools: str) -> None:
     missing = [t for t in tools if shutil.which(t) is None]
     if missing:
-        sys.exit(f"lynkeus: missing required tools: {', '.join(missing)}")
+        print(f"lynkeus: missing required tools: {', '.join(missing)}", file=sys.stderr)
+        sys.exit(2)
 
 
 def sha256(data: bytes) -> str:
