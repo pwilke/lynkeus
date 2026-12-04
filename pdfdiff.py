@@ -314,9 +314,11 @@ def main(argv=None) -> int:
     ap.add_argument("--dpi", type=int, default=60, help="render resolution (default 60)")
     ap.add_argument("--fuzz", type=float, default=10,
                     help="per-pixel colour tolerance in %% (default 10)")
-    ap.add_argument("--min-pixels", type=float, default=0.0005,
-                    help="ignore visual differences below this fraction of "
-                         "the page (default 0.0005 = 0.05%%)")
+    ap.add_argument("--min-pixels", type=int, default=4,
+                    help="ignore pages where fewer pixels than this differ "
+                         "(default 4, at the render resolution). A changed "
+                         "page number touches 10-20 pixels at 60 dpi; "
+                         "rendering noise 0-1")
     ap.add_argument("--zoom-dpi", type=int, default=120,
                     help="resolution of the zoomable page images in the HTML "
                          "report (default 120)")
@@ -357,10 +359,21 @@ def compare(args, tmp: Path) -> int:
         say(f"  {tag}: {name}")
         say(f"     sha1   {h1}")
         say(f"     sha256 {h256}")
+    sha1s = (sha1_a, sha1_b)
+
+    def finish_early(headline: str, body: str) -> int:
+        text = "\n".join(out)
+        print(text)
+        if args.out:
+            write_html(args, sha1s, headline, text, body, details_open=True)
+            print(f"\nreport: {args.out / 'report.html'}")
+        return 0
+
     if raw_a == raw_b:
         say("identical bytes")
-        print("\n".join(out))
-        return 0
+        return finish_early("Identical files: the bytes are the same.",
+                            "<p class=verdict>Both files have the same SHA-1 and "
+                            "SHA-256: no further comparison needed.</p>")
     say("raw hashes differ")
     norm_a, norm_b = normalized_hash(A, tmp), normalized_hash(B, tmp)
     ia, ib = pdfinfo(A), pdfinfo(B)
@@ -371,8 +384,16 @@ def compare(args, tmp: Path) -> int:
     say(f"  file size: {A.stat().st_size:,} → {B.stat().st_size:,} bytes")
     if norm_a == norm_b:
         say("normalized hash identical: same content, only metadata differs")
-        print("\n".join(out))
-        return 0
+        rows = "".join(f"<tr><th>{html.escape(k)}</th><td>{html.escape(ia.get(k, '∅'))}</td>"
+                       f"<td>{html.escape(ib.get(k, '∅'))}</td></tr>" for k in meta)
+        rows += (f"<tr><th>File size</th><td>{A.stat().st_size:,} bytes</td>"
+                 f"<td>{B.stat().st_size:,} bytes</td></tr>")
+        return finish_early(
+            "Same content: only the metadata differs.",
+            "<p class=verdict>The files differ, but once dates, IDs, producer and "
+            "XMP metadata are removed they are the same, so the pages were not "
+            "compared further.</p>"
+            f"<table class=meta><tr><th></th><th>A</th><th>B</th></tr>{rows}</table>")
     say("normalized hash differs: content changed")
 
     # ---- stage 2
@@ -409,7 +430,7 @@ def compare(args, tmp: Path) -> int:
             p.vis_pixels, total = r
             frac = p.vis_pixels / total
             p.vis_raw_frac = frac
-            p.vis_frac = frac if frac >= args.min_pixels else 0.0
+            p.vis_frac = frac if p.vis_pixels >= args.min_pixels else 0.0
             p.diff_png = d
 
         with cf.ThreadPoolExecutor(os.cpu_count() or 4) as ex:
@@ -444,7 +465,7 @@ def compare(args, tmp: Path) -> int:
     if not args.no_visual:
         say("")
         say(f"== 3. visual (dpi {args.dpi}, fuzz {args.fuzz:g}%, "
-            f"threshold {args.min_pixels:.2%})")
+            f"threshold {args.min_pixels} px)")
         vo = kinds.get("visual-only", [])
         tv = [p for p in kinds.get("text", []) + reo if p.visual_changed]
         tnv = [p for p in kinds.get("text", []) if not p.visual_changed]
@@ -457,8 +478,9 @@ def compare(args, tmp: Path) -> int:
                 say(f"      page {p.label()}: {p.vis_frac:.2%} of pixels")
         say(f"  text + visual changes: {pages(tv) or 'none'}")
         if tnv:
-            say(f"  text changed but no visible change: {pages(tnv)} "
-                "(encoding / extraction differences?)")
+            say(f"  text changed, visual change below {args.min_pixels} px at "
+                f"{args.dpi} dpi: {pages(tnv)} (tiny glyphs such as page "
+                "numbers, or encoding / extraction differences)")
 
     say("")
     say("== summary")
@@ -478,8 +500,7 @@ def compare(args, tmp: Path) -> int:
     print(text)
 
     if args.out:
-        write_report(args, pairs, ta, tb, text, imgs_a, imgs_b, args.min_pixels,
-                     (sha1_a, sha1_b))
+        write_report(args, pairs, ta, tb, text, imgs_a, imgs_b, args.min_pixels, sha1s)
         print(f"\nreport: {args.out / 'report.html'}")
 
     return 0 if n_same == len(pairs) else 1
@@ -516,15 +537,12 @@ def write_report(args, pairs, ta, tb, summary, imgs_a, imgs_b, min_pixels, sha1s
     out.mkdir(parents=True, exist_ok=True)
     imgdir = out / "img"
     imgdir.mkdir(exist_ok=True)
-    listed = [p for p in pairs if p.kind() != "same"]
     zoom = {}
-    if imgs_a is not None and listed:
-        zoom = render_zoom(args, listed, imgdir / "zoom")
+    if imgs_a is not None and pairs:
+        zoom = render_zoom(args, pairs, imgdir / "zoom")
     rows = []
     for p in pairs:
         k = p.kind()
-        if k == "same":
-            continue
         body = ""
         if p.a is not None and p.b is not None and p.text_changed:
             body += "<ul class=hunks>" + "".join(
@@ -541,18 +559,42 @@ def write_report(args, pairs, ta, tb, summary, imgs_a, imgs_b, min_pixels, sha1s
         zattrs = "".join(f" data-z{key}='{html.escape(v)}'" for key, v in z.items())
         rows.append(f"<section class='{k}' data-kind='{k}' data-label='page {html.escape(p.label())}'{zattrs}>"
                     f"<h2>page {html.escape(p.label())} "
-                    f"<span class=tag>{k}</span></h2>{body}{imgs}</section>")
+                    f"<span class=tag>{KIND_LABEL.get(k, k)}</span></h2>{body}{imgs}</section>")
     counts = {}
     for p in pairs:
         counts[p.kind()] = counts.get(p.kind(), 0) + 1
-    order = ["text", "reordered", "visual-only", "added", "removed"]
+    order = ["text", "reordered", "visual-only", "added", "removed", "same"]
+    # unchanged pages start hidden, unless nothing else changed
+    show_same = len(counts) == 1
     chips = "".join(
-        f"<label class='chip {k}'><input type=checkbox value='{k}' checked> "
-        f"{k} <b>{counts[k]}</b></label>"
+        f"<label class='chip {k}'><input type=checkbox value='{k}'"
+        f"{' checked' if k != 'same' or show_same else ''}> "
+        f"{KIND_LABEL.get(k, k)} <b>{counts[k]}</b></label>"
         for k in order if counts.get(k))
     filters = (f"<div id=filters>Show: {chips}"
                f"<button data-set=all>all</button><button data-set=none>none</button>"
                f"<span id=shown></span></div>") if chips else ""
+    headline = summary.rstrip().splitlines()[-1]
+    if headline.startswith("page numbering shifts"):
+        headline = summary.rstrip().splitlines()[-2] + " — " + headline
+    write_html(args, sha1s, headline, summary,
+               "".join(rows) or "<p>No pages.</p>", filters)
+    if args.colors:
+        files = [f for f in imgdir.rglob("*.png") if not f.name.startswith("ov-")]
+        with cf.ThreadPoolExecutor(os.cpu_count() or 4) as ex:
+            list(ex.map(lambda f: quantize(f, args.colors), files))
+
+
+KIND_LABEL = {"same": "unchanged"}
+
+
+def write_html(args, sha1s, headline: str, summary: str, body: str,
+               filters: str = "", details_open: bool = False) -> None:
+    """Write report.html: sticky header (files, sha1, filters), headline,
+    folded text report, then the body (page sections or a verdict)."""
+    out: Path = args.out
+    out.mkdir(parents=True, exist_ok=True)
+
     def file_id(tag, path, sha1):
         return (f"<span class=file><b>{tag}</b> {html.escape(str(path))} "
                 f"<code title='sha1 {sha1}'>sha1 {sha1[:10]}</code></span>")
@@ -585,6 +627,10 @@ figcaption{{font-size:11px;color:#666;text-align:center}}
 .chip:has(input:not(:checked)){{opacity:.45}}
 #filters button{{font:inherit;font-size:12px}} #shown{{color:#666;font-size:12px;margin-left:auto}}
 section.hidden{{display:none}}
+.same .tag,.chip.same{{background:#e4e4e4}} section.same h2{{color:#777}}
+.verdict{{font-size:15px}} table.meta{{border-collapse:collapse;font-size:13px}}
+table.meta th,table.meta td{{border:1px solid #ddd;padding:3px 10px;text-align:left}}
+table.meta th{{background:#f6f6f6}}
 section[data-za] .imgs img, section[data-zb] .imgs img{{cursor:zoom-in}}
 #lb{{position:fixed;inset:0;background:#1d1f22;z-index:10;display:flex;flex-direction:column;color:#ddd}}
 #lb[hidden]{{display:none}}
@@ -604,10 +650,10 @@ section[data-za] .imgs img, section[data-zb] .imgs img{{cursor:zoom-in}}
 .pane .missing{{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#888}}
 </style></head><body>
 {header}
-<p class=headline>{html.escape(summary.rstrip().splitlines()[-1])}</p>
-<details><summary>Full text report (hashes, metadata, text changes)</summary>
+<p class=headline>{html.escape(headline)}</p>
+<details{' open' if details_open else ''}><summary>Full text report (hashes, metadata, text changes)</summary>
 <pre class=summary>{html.escape(summary)}</pre></details>
-{''.join(rows) or '<p>No page-level differences.</p>'}
+{body}
 <div id=lb hidden>
   <div class=lb-bar>
     <span id=lb-title></span>
@@ -758,10 +804,6 @@ apply();
 </script>
 </body></html>"""
     (out / "report.html").write_text(doc, encoding="utf-8")
-    if args.colors:
-        files = [f for f in imgdir.rglob("*.png") if not f.name.startswith("ov-")]
-        with cf.ThreadPoolExecutor(os.cpu_count() or 4) as ex:
-            list(ex.map(lambda f: quantize(f, args.colors), files))
 
 
 def render_zoom(args, listed, zdir: Path) -> dict:
@@ -816,7 +858,7 @@ def page_images(p: PagePair, imgs_a, imgs_b, imgdir: Path, min_pixels) -> str:
             frac = p.vis_raw_frac or 0.0
             cap = f"diff {frac:.2%}"
             if not p.vis_frac:
-                cap += f" (below {min_pixels:.2%} threshold: no visible change)"
+                cap += f" ({p.vis_pixels} px, below the {min_pixels} px threshold: no visible change)"
             figs.append(fig(p.diff_png, p.diff_png.name, cap))
     if p.b is not None:
         figs.append(fig(imgs_b[p.b], f"b-{p.b + 1:03d}.png", f"B p.{p.b + 1}"))
