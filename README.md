@@ -64,14 +64,46 @@ answer is known:
    text is identical but whose pixels differ are listed as **visual-only**:
    usually a figure, a font or layout change, or something pasted on top.
 
-## Requirements
+## Dependencies
 
-- Python 3.10 or newer (standard library only)
-- poppler-utils: `pdftotext`, `pdftoppm`, `pdfinfo`
-- qpdf
-- ImageMagick 7 (`magick`), for the visual stage and the HTML report
+### Python
 
-On Debian or Ubuntu: `apt install poppler-utils qpdf imagemagick`.
+Python 3.10 or newer. lynkeus uses only the standard library, so
+`requirements.txt` lists no packages.
+
+### Programs lynkeus runs
+
+| Program | Package (Debian/Ubuntu) | Used for | Tested with |
+|---|---|---|---|
+| `pdftotext`, `pdftoppm`, `pdfinfo` | `poppler-utils` | text extraction, page rendering, metadata | 25.03 |
+| `qpdf` | `qpdf` | normalized hash (stage 1) | 12.2 |
+| `magick` | `imagemagick` (version 7) | pixel comparison, change marks and image compression in the report | 7.1.2 |
+
+```
+sudo apt install poppler-utils qpdf imagemagick
+```
+
+ImageMagick 7 is needed: lynkeus calls the `magick` command, which
+ImageMagick 6 doesn't provide. With `--no-visual` and without `-o`,
+ImageMagick isn't used at all.
+
+### Additionally, for the examples and tests
+
+| Program | Package (Debian/Ubuntu) | Used for |
+|---|---|---|
+| `make`, `bash`, `awk`, `sed`, `grep` | `make`, base system | the test suite |
+| `pdflatex` with beamer | `texlive-latex-base`, `texlive-latex-recommended`, `cm-super` | LaTeX examples |
+| `typst` 0.13 or newer (tested with 0.15.1) | [typst.app](https://github.com/typst/typst) (e.g. `cargo install typst-cli`) | Typst examples and the stamp overlays |
+| typst_toolkit, with its IBM Plex fonts | see below | Typst examples |
+
+```
+sudo apt install make texlive-latex-base texlive-latex-recommended cm-super
+```
+
+The Typst examples import `@local/typst_toolkit:0.1.1`, which must be
+installed as a local Typst package (for example with `utpm prj link` in a
+checkout of the toolkit), and its fonts (IBM Plex Sans, Mono and Math,
+Lucide) must be installed. See the toolkit's README.
 
 ## Usage
 
