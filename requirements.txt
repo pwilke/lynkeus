@@ -1,6 +1,0 @@
-# lynkeus needs no third-party Python packages: it uses only the standard
-# library (Python 3.10 or newer). `pip install -r requirements.txt` is a
-# no-op, kept so that the answer is explicit.
-#
-# The external programs it runs (poppler-utils, qpdf, ImageMagick) are
-# listed in README.md, under "Dependencies".

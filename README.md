@@ -5,7 +5,7 @@ the metadata change, which pages changed their text, and which changed only
 visually.
 
 ```console
-$ ./lynkeus.py old.pdf new.pdf -o report/
+$ lynkeus old.pdf new.pdf -o report/
 == 1. hashes
   A: old.pdf
      sha1   22f31160f2070219505dbad8b13fcf56046d4708
@@ -64,12 +64,31 @@ answer is known:
    text is identical but whose pixels differ are listed as **visual-only**:
    usually a figure, a font or layout change, or something pasted on top.
 
+## Installation
+
+lynkeus is a Python package with a `lynkeus` command. Once it is published on
+PyPI:
+
+```
+uv tool install lynkeus      # or: pipx install lynkeus
+```
+
+From a checkout of this repository:
+
+```
+uv tool install .            # installs the `lynkeus` command
+uv run lynkeus A.pdf B.pdf   # or run it in place, without installing
+```
+
+It also needs a few programs that pip and uv can't install: see
+[Dependencies](#dependencies).
+
 ## Dependencies
 
 ### Python
 
-Python 3.10 or newer. lynkeus uses only the standard library, so
-`requirements.txt` lists no packages.
+Python 3.10 or newer. lynkeus uses only the standard library: the
+`dependencies` list in `pyproject.toml` is empty.
 
 ### Programs lynkeus runs
 
@@ -92,6 +111,7 @@ ImageMagick isn't used at all.
 | Program | Package (Debian/Ubuntu) | Used for |
 |---|---|---|
 | `make`, `bash`, `awk`, `sed`, `grep` | `make`, base system | the test suite |
+| `uv` | [docs.astral.sh/uv](https://docs.astral.sh/uv/) | runs lynkeus from the checkout |
 | `pdflatex` with beamer | `texlive-latex-base`, `texlive-latex-recommended`, `cm-super` | LaTeX examples |
 | `typst` 0.13 or newer (tested with 0.15.1) | [typst.app](https://github.com/typst/typst) (e.g. `cargo install typst-cli`) | Typst examples and the stamp overlays |
 | typst_toolkit, with its IBM Plex fonts | see below | Typst examples |
@@ -108,8 +128,10 @@ Lucide) must be installed. See the toolkit's README.
 ## Usage
 
 ```
-./lynkeus.py A.pdf B.pdf [options]
+lynkeus A.pdf B.pdf [options]
 ```
+
+`python -m lynkeus` works too.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -168,8 +190,11 @@ make clean      # remove build/
 Each line of `examples/tests.tsv` names two PDFs, the expected exit code, and
 strings lynkeus's output must (or, with a `!` prefix, must not) contain.
 `make test` writes an HTML report for every check and an index at
-`build/reports/index.html`, with each check's status and verdict. The test
-suite also needs `pdflatex` with beamer and `typst`.
+`build/reports/index.html`, with each check's status and verdict.
+
+The checks run lynkeus from the checkout with `uv run lynkeus`. To test
+another command instead, for example an installed one, set `LYNKEUS`:
+`make test LYNKEUS=lynkeus`.
 
 ## Known limitations
 

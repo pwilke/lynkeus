@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """lynkeus: summarize the differences between two PDF files.
 
 Named after Lynkeus, the Argonaut whose sight was so sharp that he could
@@ -309,7 +308,7 @@ class PagePair:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0],
+    ap = argparse.ArgumentParser(prog="lynkeus", description=__doc__.split("\n\n")[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("a", type=Path)
     ap.add_argument("b", type=Path)
@@ -879,6 +878,3 @@ def hunk_html(h) -> str:
         s += f" <ins>{e(new)}</ins>"
     return s + " " + e(post[:6])
 
-
-if __name__ == "__main__":
-    sys.exit(main())

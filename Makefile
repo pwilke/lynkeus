@@ -6,7 +6,7 @@
 #   make retest     run the checks again even if nothing changed
 #   make clean      remove build/
 #
-# Requires pdflatex (with beamer), typst, qpdf, ImageMagick, poppler-utils.
+# Requires uv, pdflatex (with beamer), typst, qpdf, ImageMagick, poppler-utils.
 # The Typst examples import @local/typst_toolkit (installed with utpm) and
 # need its fonts (IBM Plex) installed.
 
@@ -14,6 +14,9 @@ SHELL   := /bin/bash
 PYTHON  ?= python3
 TYPST   ?= typst
 PDFLATEX ?= pdflatex
+# how the checks run lynkeus: from this checkout, through uv
+LYNKEUS ?= uv run --quiet --project $(CURDIR) lynkeus
+export LYNKEUS
 
 B  := build
 EX := examples
@@ -37,7 +40,7 @@ TESTS := $(shell awk -F'\t' '!/^$(HASH)/ && NF {print $$1}' $(EX)/tests.tsv)
 src_variant = $(if $(filter meta,$(1)),base,$(1))
 epoch       = $(if $(filter meta,$(1)),$(EPOCH_META),$(EPOCH))
 
-.PHONY: all test retest clean assets
+.PHONY: all test retest clean assets sync
 .DELETE_ON_ERROR:
 
 all: $(PDFS)
@@ -129,7 +132,12 @@ test: $(STATUS)
 	fi; \
 	echo "all $(words $(TESTS)) checks passed"
 
-$(B)/tests/%.status: $(PDFS) lynkeus.py $(EX)/tests.tsv $(EX)/check.sh
+# create or update .venv once, before the checks run in parallel
+sync:
+	@uv sync --quiet
+
+$(B)/tests/%.status: $(PDFS) $(wildcard src/lynkeus/*.py) pyproject.toml \
+                     $(EX)/tests.tsv $(EX)/check.sh | sync
 	@mkdir -p $(@D)
 	@if $(EX)/check.sh $* $(EX)/tests.tsv $(B) > $(B)/tests/$*.log; \
 	then echo pass > $@; else echo fail > $@; fi; cat $(B)/tests/$*.log

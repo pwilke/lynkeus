@@ -1,0 +1,29 @@
+[build-system]
+requires = ["uv_build>=0.13.12,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "lynkeus"
+version = "0.1.0"
+description = "Summarize the differences between two PDF files: hashes, then text, then pixels"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Pierre Wilke" }]
+keywords = ["pdf", "diff", "compare", "visual diff", "report"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX",
+    "Programming Language :: Python :: 3",
+    "Topic :: Text Processing",
+    "Topic :: Utilities",
+]
+# No Python dependencies. The external programs it runs (poppler-utils,
+# qpdf, ImageMagick 7) can't be installed by pip: see README.md.
+dependencies = []
+
+[project.scripts]
+lynkeus = "lynkeus:main"

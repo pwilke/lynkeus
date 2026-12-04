@@ -20,7 +20,9 @@ a=$build/${f[1]} b=$build/${f[2]} want_exit=${f[3]}
 out=$build/tests/$name.out
 
 rm -rf -- "${build:?}/reports/${name:?}"
-"$here/lynkeus.py" "$a" "$b" -o "$build/reports/$name" > "$out" 2>&1
+# the command comes from $LYNKEUS (set by the Makefile), e.g. "uv run lynkeus"
+read -r -a lynkeus <<< "${LYNKEUS:-uv run --quiet --project $here lynkeus}"
+"${lynkeus[@]}" "$a" "$b" -o "$build/reports/$name" > "$out" 2>&1
 got_exit=$?
 
 fail=()
