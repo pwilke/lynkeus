@@ -1,0 +1,38 @@
+# Checks run by `make test`. Columns (tab-separated): name, a, b, expected exit code,
+# then fixed strings the output must contain ("!" prefix: must not contain).
+# Page-number-only changes after an added/removed page are expected: they show
+# up as +1/-1 word changes on the pages whose number or total changed.
+
+identical	latex-article/base.pdf	latex-article/base.pdf	0	identical bytes	!== 2. text
+
+latex-article-meta	latex-article/base.pdf	latex-article/meta.pdf	0	only metadata differs	!== 2. text
+latex-article-text	latex-article/base.pdf	latex-article/text.pdf	1	page 2: +5/−2 words	5 aligned pages, 4 unchanged, 1 text changes
+latex-article-addpage	latex-article/base.pdf	latex-article/addpage.pdf	1	page -→4: ADDED	6 aligned pages, 3 unchanged, 2 text changes, 1 added	page numbering shifts
+latex-article-rmpage	latex-article/base.pdf	latex-article/rmpage.pdf	1	page 3→-: REMOVED	5 aligned pages, 2 unchanged, 2 text changes, 1 removed	page numbering shifts
+latex-article-addimg	latex-article/base.pdf	latex-article/addimg.pdf	1	page 4: +8/−0 words	text + visual changes: 4	5 aligned pages, 4 unchanged, 1 text changes
+latex-article-chgimg	latex-article/base.pdf	latex-article/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 2	5 aligned pages, 4 unchanged, 1 visual-only
+
+latex-beamer-meta	latex-beamer/base.pdf	latex-beamer/meta.pdf	0	only metadata differs	!== 2. text
+latex-beamer-text	latex-beamer/base.pdf	latex-beamer/text.pdf	1	page 2: +4/−2 words	6 aligned pages, 5 unchanged, 1 text changes
+latex-beamer-addpage	latex-beamer/base.pdf	latex-beamer/addpage.pdf	1	page -→5: ADDED	7 aligned pages, 0 unchanged, 6 text changes, 1 added	page numbering shifts
+latex-beamer-rmpage	latex-beamer/base.pdf	latex-beamer/rmpage.pdf	1	page 4→-: REMOVED	6 aligned pages, 0 unchanged, 5 text changes, 1 removed	page numbering shifts
+latex-beamer-addimg	latex-beamer/base.pdf	latex-beamer/addimg.pdf	1	visual-only changes (text identical): 5	extracted text identical on every page	6 aligned pages, 5 unchanged, 1 visual-only
+latex-beamer-chgimg	latex-beamer/base.pdf	latex-beamer/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 3	6 aligned pages, 5 unchanged, 1 visual-only
+
+typst-document-meta	typst-document/base.pdf	typst-document/meta.pdf	0	only metadata differs	!== 2. text
+typst-document-text	typst-document/base.pdf	typst-document/text.pdf	1	page 2: +5/−2 words	4 aligned pages, 3 unchanged, 1 text changes
+typst-document-addpage	typst-document/base.pdf	typst-document/addpage.pdf	1	page -→4: ADDED	5 aligned pages, 0 unchanged, 4 text changes, 1 added	page numbering shifts
+typst-document-rmpage	typst-document/base.pdf	typst-document/rmpage.pdf	1	page 3→-: REMOVED	4 aligned pages, 0 unchanged, 3 text changes, 1 removed	page numbering shifts
+typst-document-addimg	typst-document/base.pdf	typst-document/addimg.pdf	1	page 4: +8/−0 words	text + visual changes: 4	4 aligned pages, 3 unchanged, 1 text changes
+typst-document-chgimg	typst-document/base.pdf	typst-document/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 2	4 aligned pages, 3 unchanged, 1 visual-only
+
+typst-slides-meta	typst-slides/base.pdf	typst-slides/meta.pdf	0	only metadata differs	!== 2. text
+typst-slides-text	typst-slides/base.pdf	typst-slides/text.pdf	1	page 3: +4/−2 words	7 aligned pages, 6 unchanged, 1 text changes
+typst-slides-addpage	typst-slides/base.pdf	typst-slides/addpage.pdf	1	page -→6: ADDED	8 aligned pages, 1 unchanged, 6 text changes, 1 added	page numbering shifts
+typst-slides-rmpage	typst-slides/base.pdf	typst-slides/rmpage.pdf	1	page 5→-: REMOVED	7 aligned pages, 1 unchanged, 5 text changes, 1 removed	page numbering shifts
+typst-slides-addimg	typst-slides/base.pdf	typst-slides/addimg.pdf	1	visual-only changes (text identical): 6	extracted text identical on every page	7 aligned pages, 6 unchanged, 1 visual-only
+typst-slides-chgimg	typst-slides/base.pdf	typst-slides/chgimg.pdf	1	extracted text identical on every page	visual-only changes (text identical): 4	7 aligned pages, 6 unchanged, 1 visual-only
+
+# image pasted onto an existing PDF (stamp/): signature only, then form filled in + signature
+stamp-signed	latex-article/base.pdf	stamp/signed.pdf	1	extracted text identical on every page	visual-only changes (text identical): 5	5 aligned pages, 4 unchanged, 1 visual-only
+stamp-filled	latex-article/base.pdf	stamp/filled.pdf	1	page 1: +3/−0 words	text + visual changes: 1	visual-only changes (text identical): 5	5 aligned pages, 3 unchanged, 1 text changes, 1 visual-only

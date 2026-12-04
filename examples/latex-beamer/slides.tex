@@ -1,0 +1,79 @@
+% One source, several variants. Build with
+%   pdflatex "\def\variant{text}\input{slides.tex}"
+% Variants: base, text, addpage, rmpage, addimg, chgimg
+\documentclass{beamer}
+\usetheme{Madrid}
+\usepackage[T1]{fontenc}
+\usepackage{ifthen}
+\graphicspath{{../assets/}}
+
+\providecommand\variant{base}
+\newcommand\ifvariant[3]{\ifthenelse{\equal{\variant}{#1}}{#2}{#3}}
+% \includegraphics needs an expandable file name: choose it up front
+\ifvariant{chgimg}{\newcommand\mainfigure{figure-b}}{\newcommand\mainfigure{figure-a}}
+
+\title{Campus Energy Study}
+\subtitle{Preliminary results}
+\author{Example Lab}
+\date{January 2026}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{Context}
+  \begin{itemize}
+    \ifvariant{text}{%
+      \item Five-week study in spring, two sites
+    }{%
+      \item Three-week study in winter
+    }
+    \item Library, lecture hall, sports centre
+    \item Meters read every fifteen minutes
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Daily consumption}
+  \centering
+  \includegraphics[width=0.75\linewidth]{\mainfigure}
+\end{frame}
+
+\ifvariant{rmpage}{}{%
+\begin{frame}{Method}
+  \begin{enumerate}
+    \item Clean the raw readings
+    \item Align them with the booking calendar
+    \item Compare expected and measured use
+  \end{enumerate}
+\end{frame}
+}
+
+\ifvariant{addpage}{%
+\begin{frame}{Additional measurements}
+  \begin{itemize}
+    \item Second campaign during the exam period
+    \item Night-time consumption up by a third
+  \end{itemize}
+\end{frame}
+}{}
+
+\begin{frame}{Results}
+  \begin{columns}
+    \column{0.5\linewidth}
+    \begin{itemize}
+      \item Sports centre: largest gap
+      \item Ventilation runs outside opening hours
+    \end{itemize}
+    \column{0.45\linewidth}
+    \ifvariant{addimg}{\includegraphics[width=\linewidth]{figure-c}}{}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Conclusion}
+  Scheduling ventilation on the booking calendar would save about
+  twelve percent of the yearly consumption.
+\end{frame}
+
+\end{document}

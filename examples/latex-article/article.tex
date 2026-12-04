@@ -1,0 +1,97 @@
+% One source, several variants. Build with
+%   pdflatex "\def\variant{text}\input{article.tex}"
+% Variants: base, text, addpage, rmpage, addimg, chgimg
+\documentclass[a4paper,11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{ifthen}
+\usepackage{amssymb}
+\graphicspath{{../assets/}}
+
+\providecommand\variant{base}
+\newcommand\ifvariant[3]{\ifthenelse{\equal{\variant}{#1}}{#2}{#3}}
+% \includegraphics needs an expandable file name: choose it up front
+\ifvariant{chgimg}{\newcommand\mainfigure{figure-b}}{\newcommand\mainfigure{figure-a}}
+
+\title{Field Study on Campus Energy Use}
+\author{Example Lab}
+\date{January 2026}
+
+\begin{document}
+\maketitle
+
+% ---- page 1: introduction and a form to fill in (used by the stamp examples)
+\section*{Introduction}
+This report summarizes a field study on the energy use of three campus
+buildings. It is used as a test document for \texttt{pdfdiff}: every variant
+of this file changes exactly one thing.
+
+\section*{Participant form}
+\vspace{1em}
+\noindent Name: \rule{8cm}{0.4pt}\par\vspace{1.5em}
+\noindent Date: \rule{5cm}{0.4pt}\par\vspace{1.5em}
+\noindent $\square$ I agree to the processing of my data.\par
+\clearpage
+
+% ---- page 2: context, with a figure
+\section{Context}
+\ifvariant{text}{%
+The study ran for five weeks in spring, on two sites, and covered the
+library, the main lecture hall, and the sports centre.%
+}{%
+The study ran for three weeks in winter and covered the library, the main
+lecture hall, and the sports centre.%
+}
+Meters were read every fifteen minutes and the readings were merged with
+the room booking calendar.
+
+\begin{center}
+\includegraphics[width=0.7\linewidth]{\mainfigure}\\[0.5em]
+\small Figure 1: daily consumption per building.
+\end{center}
+\clearpage
+
+% ---- page 3: method (removed in "rmpage")
+\ifvariant{rmpage}{}{%
+\section{Method}
+We compared the measured consumption with the expected consumption computed
+from occupancy. Three steps were applied:
+\begin{enumerate}
+  \item clean the raw meter readings and drop the obvious sensor errors;
+  \item align the readings with the booking calendar;
+  \item compute the gap between expected and measured use per hour.
+\end{enumerate}
+The analysis scripts are available on request.
+\clearpage
+}
+
+% ---- inserted page in "addpage"
+\ifvariant{addpage}{%
+\section{Additional measurements}
+A second campaign was run during the exam period, when the library stays
+open at night. Night-time consumption rose by a third, mostly from lighting
+and ventilation.
+\clearpage
+}{}
+
+% ---- page 4: results (an image is added in "addimg")
+\section{Results}
+The sports centre showed the largest gap between expected and measured use,
+because its ventilation runs at full speed outside opening hours.
+\ifvariant{addimg}{%
+\begin{center}
+\includegraphics[width=0.5\linewidth]{figure-c}\\[0.5em]
+\small Figure 2: share of consumption outside opening hours.
+\end{center}
+}{}
+\clearpage
+
+% ---- page 5: conclusion and signature line
+\section{Conclusion}
+Scheduling the ventilation on the booking calendar would save about twelve
+percent of the yearly consumption of the three buildings.
+
+\vspace{3cm}
+\noindent Signature: \rule{6cm}{0.4pt}
+\end{document}
